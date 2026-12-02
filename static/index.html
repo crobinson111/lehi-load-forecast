@@ -2850,6 +2850,18 @@
       const data = await res.json();
       if (!res.ok) { status.textContent = data.detail ?? "Error"; return; }
 
+      // Contracted PX purchases (power_purchases.csv, labels starting "PX") count as current PX
+      // in the What-If charts and tables, on top of any scheduled PX
+      const pxPurs = (data.purchases || []).filter(p => /^px/i.test(p.label));
+      if (pxPurs.length) {
+        data.hourly = data.hourly.map(h => {
+          const add = pxPurs.reduce((s, p) => s + (h[p.key] || 0), 0);
+          const out = { ...h, px: (h.px || 0) + add };
+          pxPurs.forEach(p => { delete out[p.key]; });
+          return out;
+        });
+      }
+
       const addInfo = wiComputeAdditionalKW(month, year, highKW, lowKW, spKW);
       const { daysInMonth } = addInfo;
       const monthNames = ["","January","February","March","April","May","June",
