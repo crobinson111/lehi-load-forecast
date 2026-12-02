@@ -3284,21 +3284,30 @@
     });
   }
 
-  async function loadYearTable(year) {
+  async function loadYearTable(year, month) {
     const status = document.getElementById("mt-year-status");
-    document.getElementById("mt-year-title").textContent = `Predicted vs Actual by Month — ${year}`;
+    // Predicted vs Actual table: Lehi fiscal year (Jul-Jun) containing the selected month
+    const fy = parseInt(month) >= 7 ? parseInt(year) + 1 : parseInt(year);
+    document.getElementById("mt-year-title").textContent =
+      `Predicted vs Actual by Month — FY ${fy} (Jul ${fy - 1} – Jun ${fy})`;
     try {
       const rq = revenueQuery("mt");
-      let data = _mtYearCache[year + rq];
-      if (!data) {
-        status.textContent = "Loading all 12 months…";
-        const res = await fetch(`/api/yearly?year=${year}${rq}`);
-        data = await res.json();
-        if (!res.ok) { status.textContent = data.detail ?? "Error loading yearly table"; return; }
-        _mtYearCache[year + rq] = data;
-      }
+      const getYear = async (key, url) => {
+        if (_mtYearCache[key]) return _mtYearCache[key];
+        const res = await fetch(url);
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail ?? "Error loading yearly table");
+        _mtYearCache[key] = d;
+        return d;
+      };
+      status.textContent = "Loading all 12 months…";
+      // Fiscal year for the table; calendar year for the peak chart and peak table
+      const [fyData, data] = await Promise.all([
+        getYear("fy" + fy + rq, `/api/yearly?year=${fy}&fiscal=true${rq}`),
+        getYear(year + rq, `/api/yearly?year=${year}${rq}`),
+      ]);
       status.textContent = "";
-      renderYearTable(data);
+      renderYearTable(fyData);
       renderYearPeakChart(data);
       try { renderYearPeakTable(data); } catch (e) { console.error("Peak/shortage table failed:", e); }
     } catch (e) {
@@ -3356,7 +3365,7 @@
       if (m.total_cost != null) { T.c += m.total_cost; if (m.load_kwh) T.lForCost += m.load_kwh; }
     });
     const any = k => data.months.some(m => m[k] != null);
-    addRow(["Total",
+    addRow([data.fiscal ? `FY ${data.year} Total` : "Total",
       any("pred_load_kwh") ? num(T.pl) : "", any("load_kwh") ? num(T.l) : "",
       any("pred_shortage_kwh") ? num(T.ps) : "", any("shortage_kwh") ? num(T.s) : "",
       T.plForShort ? pct(T.ps / T.plForShort * 100) : "", T.lForShort ? pct(T.s / T.lForShort * 100) : "",
@@ -3380,7 +3389,7 @@
       if (!res.ok) { status.textContent = data.detail ?? "Error"; return; }
       renderMonthTable(data);
       status.style.display = "none";
-      loadYearTable(year);
+      loadYearTable(year, month);
     } catch(e) {
       status.textContent = "Network error";
     }

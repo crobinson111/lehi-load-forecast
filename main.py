@@ -3089,8 +3089,9 @@ async def yearly_summary(
     cap_rate:  float | None = Query(None, ge=0),
     px_cap_share: float = Query(0.5, ge=0, le=1),
     px_cap_rate: float | None = Query(None, ge=0),
+    fiscal: bool = Query(False, description="True: year is a Lehi fiscal year (FY 2027 = Jul 2026 - Jun 2027)"),
 ):
-    """Predicted vs actual by month for one year.
+    """Predicted vs actual by month for one year (calendar, or fiscal Jul-Jun when fiscal=true).
     Predicted: the Long Term forecast for each month.
     Actuals: data/monthly_actuals.csv, from the Power Bills workbooks' LFY Data
     sheets (load = Total Kwh Purchased, total cost = Energy Expense, blended rate =
@@ -3117,12 +3118,12 @@ async def yearly_summary(
         try:
             _b = pd.read_csv(_bp)
             for _, r in _b.iterrows():
-                if int(r["year"]) != year:
+                if int(r["year"]) not in (year - 1, year):
                     continue
                 def _num(col):
                     v = pd.to_numeric(r.get(col), errors="coerce")
                     return float(v) if pd.notna(v) else None
-                bills[int(r["month"])] = {
+                bills[(int(r["year"]), int(r["month"]))] = {
                     "load_kwh":     _num("load_kwh"),
                     "shortage_kwh": _num("shortage_kwh"),
                     "total_cost":   _num("total_cost"),
@@ -3131,11 +3132,15 @@ async def yearly_summary(
         except Exception as exc:
             logger.warning(f"monthly_actuals.csv read failed: {exc}")
 
+    _fiscal = fiscal is True
+    _periods = ([(year - 1, mm) for mm in range(7, 13)] + [(year, mm) for mm in range(1, 7)]
+                if _fiscal else [(year, mm) for mm in range(1, 13)])
     months = []
-    for m in range(1, 13):
-        row = {"month": m, "name": _cal.month_name[m]}
+    for _y, m in _periods:
+        row = {"month": m, "year": _y,
+               "name": f"{_cal.month_name[m]} {_y}" if _fiscal else _cal.month_name[m]}
         try:
-            lt = await longterm_forecast(month=m, year=year,
+            lt = await longterm_forecast(month=m, year=_y,
                                          sell_rate=sell_rate if isinstance(sell_rate, (int, float)) else None,
                                          cap_rate=cap_rate if isinstance(cap_rate, (int, float)) else None,
                                          px_cap_share=px_cap_share if isinstance(px_cap_share, (int, float)) else 0.5,
@@ -3167,12 +3172,12 @@ async def yearly_summary(
             row["pred_load_kwh"] = row["pred_shortage_kwh"] = row["pred_total_cost"] = None
             row["pred_peak_kw"] = row["min_avg_shortage_kw"] = row["max_avg_shortage_kw"] = None
             row["min_avg_shortage_he"] = row["max_avg_shortage_he"] = None
-        days = _cal.monthrange(year, m)[1]
-        prefix = f"{year}-{m:02d}-"
+        days = _cal.monthrange(_y, m)[1]
+        prefix = f"{_y}-{m:02d}-"
         mdays = [d for d in _all_history if d.startswith(prefix)]
         meter_load = (round(sum(sum(v for v in _all_history[d].values() if v) for d in mdays))
                       if len(mdays) >= days else None)
-        b = bills.get(m, {})
+        b = bills.get((_y, m), {})
         # Bill figures take priority; meters fill load for months without a bill yet
         row["load_kwh"]      = round(b["load_kwh"]) if b.get("load_kwh") else meter_load
         row["load_source"]   = "bill" if b.get("load_kwh") else ("meters" if meter_load else None)
@@ -3180,7 +3185,7 @@ async def yearly_summary(
         row["total_cost"]    = b.get("total_cost")
         row["blended_rate"]  = b.get("blended_rate")
         months.append(row)
-    return {"year": year, "months": months}
+    return {"year": year, "fiscal": _fiscal, "months": months}
 
 
 @app.get("/api/dayplan")
