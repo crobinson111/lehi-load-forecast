@@ -2218,10 +2218,10 @@ def _market_price(month: int, adder: float = 10.0) -> dict:
 async def longterm_forecast(
     month: int = Query(..., ge=1, le=12),
     year:  int = Query(..., ge=2020, le=2040),
-    sell_rate: float | None = Query(None, ge=0, description="PX sell-back $/MWh (default: half the shortage price)"),
+    sell_rate: float | None = Query(None, ge=0, description="PX sell-back $/MWh (default: the full shortage price)"),
     cap_rate:  float | None = Query(None, ge=0, description="Gen spinning reserve $/MWh (default: half the shortage price)"),
     px_cap_share: float = Query(0.5, ge=0, le=1, description="Share of PX length that also earns a capacity payment"),
-    px_cap_rate: float | None = Query(None, ge=0, description="PX capacity $/MWh (default: half the market PX price)"),
+    px_cap_rate: float | None = Query(None, ge=0, description="PX capacity $/MWh (default: the full market PX price)"),
 ):
     """Average hourly load + supply breakdown for a future month, using historical averages."""
     import calendar as _cal
@@ -2742,19 +2742,19 @@ async def longterm_forecast(
             # Step 2: energy cost per resource = MWh × $/MWh
             total_cost = sum(mwh * _get_rate(res) for res, mwh in resource_mwh.items())
             energy_cost = round(total_cost, 2)
-            # Step 3: revenue when long. Assumption: PX sell-back and gen spinning reserve
-            # are each paid at half the month's shortage price unless the user gives a price.
+            # Step 3: revenue when long. Assumption: PX sell-back is paid at the month's full
+            # shortage price and gen spinning reserve at half of it, unless the user gives a price.
             _half = 0.5 * _res_cost("shortage")
-            sell_back_rate = float(sell_rate) if isinstance(sell_rate, (int, float)) else _half
+            sell_back_rate = float(sell_rate) if isinstance(sell_rate, (int, float)) else _res_cost("shortage")
             capacity_rate  = float(cap_rate)  if isinstance(cap_rate,  (int, float)) else _half
             sell_back_revenue = round(px_long_kwh / 1000.0 * sell_back_rate, 2)
             capacity_revenue  = round(gen_long_kwh / 1000.0 * capacity_rate, 2)
             # PX capacity: a share of the PX length also earns a capacity payment (on top of
-            # its sell-back) at half the market PX price (higher of Palo / Mid-C + $10) for
+            # its sell-back) at the full market PX price (higher of Palo / Mid-C + $10) for
             # HLH / LLH hours, unless the user gives a price.
             _mp = _market_price(month)
-            px_cap_rate_hlh = float(px_cap_rate) if isinstance(px_cap_rate, (int, float)) else round(_mp["hlh"] / 2, 2)
-            px_cap_rate_llh = float(px_cap_rate) if isinstance(px_cap_rate, (int, float)) else round(_mp["llh"] / 2, 2)
+            px_cap_rate_hlh = float(px_cap_rate) if isinstance(px_cap_rate, (int, float)) else round(_mp["hlh"], 2)
+            px_cap_rate_llh = float(px_cap_rate) if isinstance(px_cap_rate, (int, float)) else round(_mp["llh"], 2)
             _pcs = float(px_cap_share) if isinstance(px_cap_share, (int, float)) else 0.5
             px_capacity_revenue = round(_pcs * (px_long_hlh_kwh * px_cap_rate_hlh
                                                 + (px_long_kwh - px_long_hlh_kwh) * px_cap_rate_llh) / 1000.0, 2)
@@ -2895,7 +2895,7 @@ async def optimal_purchases(
     pool: str | None = Query(None, description="'typical' or 'worst': price shortage at Sch Log pool prices (HL / LL); "
                                                "'best': the plan that loses the least either way (typical vs worst)"),
     px_cap_share: float = Query(0.5, ge=0, le=1, description="Share of PX length that also earns a capacity payment"),
-    px_cap_rate: float | None = Query(None, ge=0, description="PX capacity $/MWh (default: half the block's purchase price)"),
+    px_cap_rate: float | None = Query(None, ge=0, description="PX capacity $/MWh (default: the block's full purchase price)"),
 ):
     """Minimum-cost additional HLH and LLH MW for each month.
     For each month the Long Term forecast's day-by-day load / supply is re-run with
@@ -2966,9 +2966,9 @@ async def optimal_purchases(
             k = "hl" if cls == "hlh" else "ll"
             sh = _ps[m][f"{scen}_{k}"] if (scen and m in _ps) else sh_def
             return (sh,
-                    _sr if _sr is not None else sh / 2,
+                    _sr if _sr is not None else sh,
                     _cr if _cr is not None else sh / 2,
-                    _pcr if _pcr is not None else price / 2)
+                    _pcr if _pcr is not None else price)
 
         def _block(hrs, add_kw, price, r):
             """Energy cost and revenues for one block of hours with add_kw added in every hour."""

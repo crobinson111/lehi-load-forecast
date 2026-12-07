@@ -630,13 +630,13 @@
         </select>
       </div>
       <div class="field"><label for="mt-sell-rate">PX Sell-Back $/MWh</label>
-        <input type="number" id="mt-sell-rate" placeholder="½ shortage" min="0" max="2000" style="width:100px;padding:.4rem .6rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem"></div>
+        <input type="number" id="mt-sell-rate" placeholder="shortage price" min="0" max="2000" style="width:100px;padding:.4rem .6rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem"></div>
       <div class="field"><label for="mt-cap-rate">Spinning Reserve $/MWh</label>
         <input type="number" id="mt-cap-rate" placeholder="½ shortage" min="0" max="2000" style="width:100px;padding:.4rem .6rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem"></div>
       <div class="field"><label for="mt-pxcap-share">PX Capacity % of Length</label>
         <input type="number" id="mt-pxcap-share" value="50" min="0" max="100" style="width:100px;padding:.4rem .6rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem"></div>
       <div class="field"><label for="mt-pxcap-rate">PX Capacity $/MWh</label>
-        <input type="number" id="mt-pxcap-rate" placeholder="½ PX price" min="0" max="2000" style="width:100px;padding:.4rem .6rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem"></div>
+        <input type="number" id="mt-pxcap-rate" placeholder="PX price" min="0" max="2000" style="width:100px;padding:.4rem .6rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem"></div>
       <button class="btn-primary" onclick="runMonthTable()">Load</button>
       <span id="mt-status" style="font-size:.82rem;color:#718096;display:none"></span>
     </div>
@@ -659,7 +659,7 @@
             <tbody id="mt-year-tbody"></tbody>
           </table>
         </div>
-        <div style="font-size:.75rem;color:#718096;margin-top:.5rem">Load and shortage in kWh. Actual load, total cost (Energy Expense) and blended rate (Blended Cost with Generation) come from the UAMPS Power Bills workbooks. * = no bill yet, load from meters (complete months only). Actual shortage is blank until a bill figure is chosen. Predicted Total Cost (Net) = energy cost − PX sell-back − spinning reserve revenue. Assumption: PX sell-back price and generator spinning reserve capacity payment are each half of the month's shortage price, unless you enter a price. Sell-back is paid on supply above load, up to the contract volume that hour. Spinning reserve is paid on the part of the 21 MW Lehi gens not running that hour.</div>
+        <div style="font-size:.75rem;color:#718096;margin-top:.5rem">Load and shortage in kWh. Actual load, total cost (Energy Expense) and blended rate (Blended Cost with Generation) come from the UAMPS Power Bills workbooks. * = no bill yet, load from meters (complete months only). Actual shortage is blank until a bill figure is chosen. Predicted Total Cost (Net) = energy cost − PX sell-back − spinning reserve revenue. Assumption: PX sell-back is paid at the month's full shortage price and the generator spinning reserve capacity payment at half of it, unless you enter a price. Sell-back is paid on supply above load, up to the contract volume that hour. Spinning reserve is paid on the part of the 21 MW Lehi gens not running that hour.</div>
       </div>
       <div class="chart-wrap" style="margin-bottom:1.25rem">
         <div class="chart-title" id="mt-peak-title">Predicted Peak &amp; Shortage by Month</div>
@@ -709,13 +709,13 @@
         </select>
       </div>
       <div class="field"><label for="lt-sell-rate">PX Sell-Back $/MWh</label>
-        <input type="number" id="lt-sell-rate" placeholder="½ shortage" min="0" max="2000" style="width:100px;padding:.4rem .6rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem"></div>
+        <input type="number" id="lt-sell-rate" placeholder="shortage price" min="0" max="2000" style="width:100px;padding:.4rem .6rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem"></div>
       <div class="field"><label for="lt-cap-rate">Spinning Reserve $/MWh</label>
         <input type="number" id="lt-cap-rate" placeholder="½ shortage" min="0" max="2000" style="width:100px;padding:.4rem .6rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem"></div>
       <div class="field"><label for="lt-pxcap-share">PX Capacity % of Length</label>
         <input type="number" id="lt-pxcap-share" value="50" min="0" max="100" style="width:100px;padding:.4rem .6rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem"></div>
       <div class="field"><label for="lt-pxcap-rate">PX Capacity $/MWh</label>
-        <input type="number" id="lt-pxcap-rate" placeholder="½ PX price" min="0" max="2000" style="width:100px;padding:.4rem .6rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem"></div>
+        <input type="number" id="lt-pxcap-rate" placeholder="PX price" min="0" max="2000" style="width:100px;padding:.4rem .6rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem"></div>
       <button class="btn-primary" onclick="runLongterm()">Run Forecast</button>
       <span id="lt-status" style="font-size:.82rem;color:#718096;display:none"></span>
       <span id="lt-blended-cost" style="display:none; font-size:.82rem; font-weight:600; color:#2b6cb0; background:#ebf8ff; border:1px solid #90cdf4; border-radius:4px; padding:.25rem .65rem;"></span>
@@ -861,7 +861,7 @@
         <div style="font-size:.7rem;font-weight:700;color:#2c7a7b;text-transform:uppercase;letter-spacing:.06em">Revenue When Long</div>
         <div style="display:flex;gap:.5rem">
           <div class="field" style="margin:0"><label for="wi-sell-rate" style="font-size:.75rem">PX Sell-Back $/MWh</label>
-            <input type="number" id="wi-sell-rate" placeholder="½ shortage" min="0" max="2000" style="width:90px;padding:.3rem .5rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem;display:block"></div>
+            <input type="number" id="wi-sell-rate" placeholder="shortage price" min="0" max="2000" style="width:90px;padding:.3rem .5rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem;display:block"></div>
           <div class="field" style="margin:0"><label for="wi-cap-rate" style="font-size:.75rem">Spinning Reserve $/MWh</label>
             <input type="number" id="wi-cap-rate" placeholder="½ shortage" min="0" max="2000" style="width:90px;padding:.3rem .5rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem;display:block"></div>
         </div>
@@ -872,13 +872,13 @@
           <div class="field" style="margin:0"><label for="wi-pxcap-share" style="font-size:.75rem">% of PX Length</label>
             <input type="number" id="wi-pxcap-share" value="50" min="0" max="100" style="width:70px;padding:.3rem .5rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem;display:block"></div>
           <div class="field" style="margin:0"><label for="wi-pxcap-rate" style="font-size:.75rem">$/MWh</label>
-            <input type="number" id="wi-pxcap-rate" placeholder="½ PX price" min="0" max="2000" style="width:90px;padding:.3rem .5rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem;display:block"></div>
+            <input type="number" id="wi-pxcap-rate" placeholder="PX price" min="0" max="2000" style="width:90px;padding:.3rem .5rem;border:1px solid #cbd5e0;border-radius:6px;font-size:.875rem;display:block"></div>
         </div>
       </div>
       <button class="btn-primary" onclick="runWhatIf()">Run Analysis</button>
       <span id="wi-status" style="font-size:.82rem;color:#718096;display:none"></span>
     </div>
-    <div style="font-size:.75rem;color:#718096;margin:-.25rem 0 1rem">Assumption: PX sell-back price and generator spinning reserve capacity payment are each half of the month's shortage price, unless you enter a price. Sell-back is paid on supply above load, up to the contract volume that hour. Spinning reserve is paid on the part of the 21 MW Lehi gens not running that hour. PX capacity payment: 50% of the PX length (editable) also earns a capacity payment, on top of its sell-back, at half the market PX price (the higher of Palo or Mid-C futures + $10, HLH or LLH) unless you enter a price.</div>
+    <div style="font-size:.75rem;color:#718096;margin:-.25rem 0 1rem">Assumption: PX sell-back is paid at the month's full shortage price and the generator spinning reserve capacity payment at half of it, unless you enter a price. Sell-back is paid on supply above load, up to the contract volume that hour. Spinning reserve is paid on the part of the 21 MW Lehi gens not running that hour. PX capacity payment: 50% of the PX length (editable) also earns a capacity payment, on top of its sell-back, at the full market PX price (the higher of Palo or Mid-C futures + $10, HLH or LLH) unless you enter a price.</div>
 
     <div id="wi-results" class="hidden">
       <!-- Blended cost comparison banner -->
@@ -979,10 +979,10 @@
         <div class="field"><label for="op-adder">Market Adder $/MWh</label><input type="number" id="op-adder" value="10" style="width:80px;padding:.35rem .5rem;border:1px solid #cbd5e0;border-radius:6px"></div>
         <div class="field"><label for="op-hlh-price">HLH Price $/MWh</label><input type="number" id="op-hlh-price" placeholder="market" min="0" style="width:90px;padding:.35rem .5rem;border:1px solid #cbd5e0;border-radius:6px"></div>
         <div class="field"><label for="op-llh-price">LLH Price $/MWh</label><input type="number" id="op-llh-price" placeholder="market" min="0" style="width:90px;padding:.35rem .5rem;border:1px solid #cbd5e0;border-radius:6px"></div>
-        <div class="field"><label for="op-sell-rate">PX Sell-Back $/MWh</label><input type="number" id="op-sell-rate" placeholder="½ shortage" min="0" style="width:100px;padding:.35rem .5rem;border:1px solid #cbd5e0;border-radius:6px"></div>
+        <div class="field"><label for="op-sell-rate">PX Sell-Back $/MWh</label><input type="number" id="op-sell-rate" placeholder="shortage price" min="0" style="width:100px;padding:.35rem .5rem;border:1px solid #cbd5e0;border-radius:6px"></div>
         <div class="field"><label for="op-cap-rate">Spinning Reserve $/MWh</label><input type="number" id="op-cap-rate" placeholder="½ shortage" min="0" style="width:100px;padding:.35rem .5rem;border:1px solid #cbd5e0;border-radius:6px"></div>
         <div class="field"><label for="op-pxcap-share">PX Capacity % of Length</label><input type="number" id="op-pxcap-share" value="50" min="0" max="100" style="width:80px;padding:.35rem .5rem;border:1px solid #cbd5e0;border-radius:6px"></div>
-        <div class="field"><label for="op-pxcap-rate">PX Capacity $/MWh</label><input type="number" id="op-pxcap-rate" placeholder="½ PX price" min="0" style="width:100px;padding:.35rem .5rem;border:1px solid #cbd5e0;border-radius:6px"></div>
+        <div class="field"><label for="op-pxcap-rate">PX Capacity $/MWh</label><input type="number" id="op-pxcap-rate" placeholder="PX price" min="0" style="width:100px;padding:.35rem .5rem;border:1px solid #cbd5e0;border-radius:6px"></div>
         <button class="btn-primary" onclick="runOptimal()">Find Optimal Plan</button>
         <button class="btn-secondary" onclick="runOptimal('best')" title="The plan that loses the least whether pool prices turn out typical or like the worst year">Find Best Plan (Typical vs Worst)</button>
         <span id="op-status" style="font-size:.82rem;color:#718096"></span>
@@ -990,7 +990,7 @@
       <div style="overflow-x:auto">
         <table class="data-table" id="op-table"><thead><tr id="op-thead"></tr></thead><tbody id="op-tbody"></tbody></table>
       </div>
-      <div style="font-size:.75rem;color:#718096;margin-top:.5rem">Optimal = the added HLH MW and LLH MW (whole MW) that give the lowest net cost for the month, on top of the contracts already in the plan. Purchases are capped at the most the month needs: the largest hourly shortfall before Lehi gens (load − supply) in those hours, so power is never bought just to sell it back. HLH = HE 8–23 Mon–Sat excluding holidays; LLH = all other hours. Assumptions: added HLH and LLH are bought at the higher of the Palo or Mid-C futures price for that month + $10/MWh (the adder is editable, or enter a fixed HLH/LLH price to override). Each month's futures price is used for that month in every year (futures from data/market_prices.csv: Dec 2026–Nov 2027); shortage is costed at the month's shortage price; Lehi gens cover up to 21 MW of shortage at the internal gen rate; PX sell-back and spinning reserve are each half the month's shortage price unless you enter a price; 50% of the PX length (editable) also earns a PX capacity payment at half the PX price (that block's purchase price) unless you enter a price. Net cost = energy cost (including the purchase) − sell-back revenue − PX capacity revenue − spinning reserve revenue. Savings = net cost with no added purchase − optimal net cost.<br><b>Best Plan (Typical vs Worst):</b> shortage is priced at the Typical pool prices (2019–2025 monthly average) and at the Worst year's (2022). For each month and block, the Typical and Worst columns show the cheapest purchase if you knew that scenario was coming. Best = the purchase whose most you could lose (versus the cheapest plan in hindsight, whichever scenario happens) is smallest. Net cost "if Typical" / "if Worst" is the Best plan's cost under each scenario; savings are versus buying nothing. Enter 0 for Spinning Reserve to leave out generator spinning reserve payments.</div>
+      <div style="font-size:.75rem;color:#718096;margin-top:.5rem">Optimal = the added HLH MW and LLH MW (whole MW) that give the lowest net cost for the month, on top of the contracts already in the plan. Purchases are capped at the most the month needs: the largest hourly shortfall before Lehi gens (load − supply) in those hours, so power is never bought just to sell it back. HLH = HE 8–23 Mon–Sat excluding holidays; LLH = all other hours. Assumptions: added HLH and LLH are bought at the higher of the Palo or Mid-C futures price for that month + $10/MWh (the adder is editable, or enter a fixed HLH/LLH price to override). Each month's futures price is used for that month in every year (futures from data/market_prices.csv: Dec 2026–Nov 2027); shortage is costed at the month's shortage price; Lehi gens cover up to 21 MW of shortage at the internal gen rate; PX sell-back is paid at the month's full shortage price and spinning reserve at half of it unless you enter a price; 50% of the PX length (editable) also earns a PX capacity payment at the full PX price (that block's purchase price) unless you enter a price. Net cost = energy cost (including the purchase) − sell-back revenue − PX capacity revenue − spinning reserve revenue. Savings = net cost with no added purchase − optimal net cost.<br><b>Best Plan (Typical vs Worst):</b> shortage is priced at the Typical pool prices (2019–2025 monthly average) and at the Worst year's (2022). For each month and block, the Typical and Worst columns show the cheapest purchase if you knew that scenario was coming. Best = the purchase whose most you could lose (versus the cheapest plan in hindsight, whichever scenario happens) is smallest. Net cost "if Typical" / "if Worst" is the Best plan's cost under each scenario; savings are versus buying nothing. Enter 0 for Spinning Reserve to leave out generator spinning reserve payments.</div>
     </div>
   </div>
 
@@ -2139,7 +2139,7 @@
     shortage:  "rgba(255,105,180,0.85)",
   };
 
-  // Optional sell-back / spinning reserve price inputs (blank = half the shortage price)
+  // Optional sell-back / spinning reserve price inputs (blank = full / half the shortage price)
   function revenueQuery(prefix) {
     let q = "";
     const s = document.getElementById(prefix + "-sell-rate").value.trim();
@@ -2161,7 +2161,7 @@
            `PX capacity ${usd(d.px_capacity_revenue)} (${Math.round((d.px_cap_share ?? 0.5) * 100)}% of PX long @ ` +
            (d.px_cap_rate_hlh === d.px_cap_rate_llh ? `${r(d.px_cap_rate_hlh)}` : `HLH ${r(d.px_cap_rate_hlh)} / LLH ${r(d.px_cap_rate_llh)}`) + `/MWh) − ` +
            `spinning reserve ${usd(d.capacity_revenue)} (${Math.round(d.gen_long_mwh).toLocaleString()} MWh @ ${r(d.capacity_rate)}/MWh) ` +
-           `= net total cost ${usd(d.month_total_cost)}. Assumption: PX sell-back price and generator spinning reserve capacity payment are each half of the month's shortage price, unless you enter a price. Sell-back is paid on supply above load, up to the contract volume that hour. Spinning reserve is paid on the part of the 21 MW Lehi gens not running that hour. PX capacity: 50% of the PX length (editable) also earns a capacity payment, on top of its sell-back, at half the market PX price (the higher of Palo or Mid-C futures + $10, HLH or LLH) unless you enter a price.`;
+           `= net total cost ${usd(d.month_total_cost)}. Assumption: PX sell-back is paid at the month's full shortage price and the generator spinning reserve capacity payment at half of it, unless you enter a price. Sell-back is paid on supply above load, up to the contract volume that hour. Spinning reserve is paid on the part of the 21 MW Lehi gens not running that hour. PX capacity: 50% of the PX length (editable) also earns a capacity payment, on top of its sell-back, at the full market PX price (the higher of Palo or Mid-C futures + $10, HLH or LLH) unless you enter a price.`;
   }
 
   // ── What-If price scenario: default assumptions, typical pool, or worst-year pool ──
@@ -2204,7 +2204,7 @@
     row("Pool LL (shortage, LLH hours)", mn.map((_, i) => _wiPool[i + 1] ? _wiPool[i + 1][`${scen}_ll`].toFixed(2) : ""));
     document.getElementById("wi-scenario-note").textContent =
       "On this page the shortage price is the pool price: HL for HLH hours (HE 8–23 Mon–Sat), LL for all other hours. " +
-      "PX sell-back and spinning reserve default to half of that hour's pool price. Any price you type in the boxes below overrides these. " +
+      "PX sell-back defaults to that hour's full pool price and spinning reserve to half of it. Any price you type in the boxes below overrides these. " +
       "The Optimal Purchase Plan at the bottom uses these pool prices too.";
     banner.style.display = "block";
   }
@@ -2897,10 +2897,10 @@
 
       // Blended costs
       // Length: PX sell-back and Lehi gen spinning reserve revenue (current vs what-if)
-      // Assumption: each is half the shortage price unless the user enters a price
-      const sH = isNaN(sellIn) ? shH / 2 : sellIn, sL = isNaN(sellIn) ? shL / 2 : sellIn;
+      // Assumption: sell-back at the full shortage price, spinning reserve at half, unless the user enters a price
+      const sH = isNaN(sellIn) ? shH : sellIn, sL = isNaN(sellIn) ? shL : sellIn;
       const cH = isNaN(capIn)  ? shH / 2 : capIn,  cL = isNaN(capIn)  ? shL / 2 : capIn;
-      const sellSrc  = isNaN(sellIn) ? "½ of shortage price" : "your price";
+      const sellSrc  = isNaN(sellIn) ? "shortage price" : "your price";
       const capSrc   = isNaN(capIn)  ? "½ of shortage price" : "your price";
       const hl = (h, l) => h === l ? `$${h.toFixed(2)}` : `HLH $${h.toFixed(2)} / LLH $${l.toFixed(2)}`;
       const sellRateTxt = hl(sH, sL), capRateTxt = hl(cH, cL);
@@ -2908,10 +2908,10 @@
       const capOf  = L => L.hlh.gen * cH + L.llh.gen * cL;
       const curSellRev = sellOf(curLen), wiSellRev = sellOf(wiLen);
       const curCapRev  = capOf(curLen),  wiCapRev  = capOf(wiLen);
-      // PX capacity: a share of the PX length also earns capacity, at half the market PX price
+      // PX capacity: a share of the PX length also earns capacity, at the full market PX price
       // (higher of Palo / Mid-C + $10, from the forecast; same as Long Term) unless the user enters a price
       const pH = isNaN(pxcIn) ? (data.px_cap_rate_hlh ?? 0) : pxcIn, pL = isNaN(pxcIn) ? (data.px_cap_rate_llh ?? 0) : pxcIn;
-      const pxcSrc = isNaN(pxcIn) ? "½ of PX price" : "your price";
+      const pxcSrc = isNaN(pxcIn) ? "PX price" : "your price";
       const pxcOf  = L => (L.hlh.px * pH + L.llh.px * pL) * pxcShare;
       const curPxcRev = pxcOf(curLen), wiPxcRev = pxcOf(wiLen);
       const curEnergy  = Object.values(data.cost_pie).reduce((a, b) => a + b, 0);
