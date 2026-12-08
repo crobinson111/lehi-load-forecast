@@ -2219,7 +2219,7 @@ async def longterm_forecast(
     month: int = Query(..., ge=1, le=12),
     year:  int = Query(..., ge=2020, le=2040),
     sell_rate: float | None = Query(None, ge=0, description="PX sell-back $/MWh (default: the full shortage price)"),
-    cap_rate:  float | None = Query(None, ge=0, description="Gen spinning reserve $/MWh (default: half the shortage price)"),
+    cap_rate:  float | None = Query(None, ge=0, description="Gen spinning reserve $/MWh (default: 0)"),
     px_cap_share: float = Query(0.5, ge=0, le=1, description="Share of PX length that also earns a capacity payment"),
     px_cap_rate: float | None = Query(None, ge=0, description="PX capacity $/MWh (default: the full market PX price)"),
 ):
@@ -2743,10 +2743,9 @@ async def longterm_forecast(
             total_cost = sum(mwh * _get_rate(res) for res, mwh in resource_mwh.items())
             energy_cost = round(total_cost, 2)
             # Step 3: revenue when long. Assumption: PX sell-back is paid at the month's full
-            # shortage price and gen spinning reserve at half of it, unless the user gives a price.
-            _half = 0.5 * _res_cost("shortage")
+            # shortage price and gen spinning reserve earns nothing ($0), unless the user gives a price.
             sell_back_rate = float(sell_rate) if isinstance(sell_rate, (int, float)) else _res_cost("shortage")
-            capacity_rate  = float(cap_rate)  if isinstance(cap_rate,  (int, float)) else _half
+            capacity_rate  = float(cap_rate)  if isinstance(cap_rate,  (int, float)) else 0.0
             sell_back_revenue = round(px_long_kwh / 1000.0 * sell_back_rate, 2)
             capacity_revenue  = round(gen_long_kwh / 1000.0 * capacity_rate, 2)
             # PX capacity: a share of the PX length also earns a capacity payment (on top of
@@ -2967,7 +2966,7 @@ async def optimal_purchases(
             sh = _ps[m][f"{scen}_{k}"] if (scen and m in _ps) else sh_def
             return (sh,
                     _sr if _sr is not None else sh,
-                    _cr if _cr is not None else sh / 2,
+                    _cr if _cr is not None else 0.0,
                     _pcr if _pcr is not None else price)
 
         def _block(hrs, add_kw, price, r):
